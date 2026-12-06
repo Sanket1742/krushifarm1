@@ -1,0 +1,6 @@
+{
+  "name": "KrishiDrishti",
+  "description": "AI-Driven Precision Agriculture Decision Support System with bilingual Marathi and English support, fertilizer recommendations, live weather intelligence, crop disease detection, prediction history, and admin analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

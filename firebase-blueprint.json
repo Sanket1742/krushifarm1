@@ -1,0 +1,247 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered farmer or administrator profile in KrishiDrishti.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address of the user",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Full name of the farmer",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "district": {
+          "type": "string",
+          "description": "Maharashtra district name",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "taluka": {
+          "type": "string",
+          "description": "Taluka or village name",
+          "maxLength": 80
+        },
+        "farmAreaAcres": {
+          "type": "number",
+          "description": "Cultivable farm area in acres"
+        },
+        "primaryCrop": {
+          "type": "string",
+          "description": "Primary cultivated crop",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "soilType": {
+          "type": "string",
+          "description": "Primary farm soil type",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "mr"],
+          "description": "Preferred UI and advisory language"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["farmer", "admin"],
+          "description": "Access role of the user"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last profile update timestamp"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "district",
+        "farmAreaAcres",
+        "primaryCrop",
+        "soilType",
+        "preferredLanguage",
+        "role",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PredictionRecord": {
+      "title": "PredictionRecord",
+      "description": "Saved fertilizer recommendation or crop disease detection result.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "farmerName": {
+          "type": "string",
+          "description": "Farmer display name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "district": {
+          "type": "string",
+          "description": "Farm district",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "type": {
+          "type": "string",
+          "enum": ["fertilizer", "disease"],
+          "description": "Prediction module type"
+        },
+        "crop": {
+          "type": "string",
+          "description": "Target crop name",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "mr"],
+          "description": "Language of the generated advisory"
+        },
+        "title": {
+          "type": "string",
+          "description": "Concise diagnosis or fertilizer plan title",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "summary": {
+          "type": "string",
+          "description": "Detailed summary of the AI recommendation",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "severityOrStatus": {
+          "type": "string",
+          "description": "Disease severity or nutrient balance status",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "nitrogen": {
+          "type": "number",
+          "description": "Soil nitrogen level (kg/ha)"
+        },
+        "phosphorus": {
+          "type": "number",
+          "description": "Soil phosphorus level (kg/ha)"
+        },
+        "potassium": {
+          "type": "number",
+          "description": "Soil potassium level (kg/ha)"
+        },
+        "soilPh": {
+          "type": "number",
+          "description": "Soil pH value"
+        },
+        "areaAcres": {
+          "type": "number",
+          "description": "Farm area in acres"
+        },
+        "dosageSummary": {
+          "type": "string",
+          "description": "Recommended dosage or chemical treatment summary",
+          "maxLength": 800
+        },
+        "organicAdvice": {
+          "type": "string",
+          "description": "Organic or preventive practice summary",
+          "maxLength": 800
+        },
+        "actionSteps": {
+          "type": "array",
+          "description": "Bounded list of actionable field steps",
+          "maxLength": 8
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "archived"],
+          "description": "Lifecycle status of the prediction record"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Prediction creation server timestamp"
+        }
+      },
+      "required": [
+        "userId",
+        "farmerName",
+        "district",
+        "type",
+        "crop",
+        "language",
+        "title",
+        "summary",
+        "severityOrStatus",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Trusted administrator role marker keyed by UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Farmer and administrator profile documents isolated per user."
+    },
+    "/predictions/{predictionId}": {
+      "schema": { "$ref": "#/entities/PredictionRecord" },
+      "description": "Fertilizer recommendation and crop disease detection history records."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Trusted administrator lookup documents."
+    }
+  }
+}

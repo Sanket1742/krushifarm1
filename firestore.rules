@@ -1,0 +1,164 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'hackersp1742@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'district', 'farmAreaAcres',
+        'primaryCrop', 'soilType', 'preferredLanguage', 'role',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'district', 'taluka', 'farmAreaAcres',
+        'primaryCrop', 'soilType', 'preferredLanguage', 'role',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == userId && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+      data.district is string && data.district.size() >= 1 && data.district.size() <= 80 &&
+      (!('taluka' in data) || (data.taluka is string && data.taluka.size() <= 80)) &&
+      (data.farmAreaAcres is int || data.farmAreaAcres is float) && data.farmAreaAcres >= 0.1 && data.farmAreaAcres <= 10000 &&
+      data.primaryCrop is string && data.primaryCrop.size() >= 1 && data.primaryCrop.size() <= 60 &&
+      data.soilType is string && data.soilType.size() >= 1 && data.soilType.size() <= 60 &&
+      data.preferredLanguage in ['en', 'mr'] &&
+      data.role in ['farmer', 'admin'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPrediction(data) {
+      return data.keys().hasAll([
+        'userId', 'farmerName', 'district', 'type', 'crop', 'language',
+        'title', 'summary', 'severityOrStatus', 'status', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId', 'farmerName', 'district', 'type', 'crop', 'language',
+        'title', 'summary', 'severityOrStatus', 'nitrogen', 'phosphorus',
+        'potassium', 'soilPh', 'areaAcres', 'dosageSummary', 'organicAdvice',
+        'actionSteps', 'status', 'createdAt'
+      ]) &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.farmerName is string && data.farmerName.size() >= 1 && data.farmerName.size() <= 120 &&
+      data.district is string && data.district.size() >= 1 && data.district.size() <= 80 &&
+      data.type in ['fertilizer', 'disease'] &&
+      data.crop is string && data.crop.size() >= 1 && data.crop.size() <= 80 &&
+      data.language in ['en', 'mr'] &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+      data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 1500 &&
+      data.severityOrStatus is string && data.severityOrStatus.size() >= 1 && data.severityOrStatus.size() <= 60 &&
+      (!('nitrogen' in data) || ((data.nitrogen is int || data.nitrogen is float) && data.nitrogen >= 0 && data.nitrogen <= 1000)) &&
+      (!('phosphorus' in data) || ((data.phosphorus is int || data.phosphorus is float) && data.phosphorus >= 0 && data.phosphorus <= 1000)) &&
+      (!('potassium' in data) || ((data.potassium is int || data.potassium is float) && data.potassium >= 0 && data.potassium <= 1000)) &&
+      (!('soilPh' in data) || ((data.soilPh is int || data.soilPh is float) && data.soilPh >= 0 && data.soilPh <= 14)) &&
+      (!('areaAcres' in data) || ((data.areaAcres is int || data.areaAcres is float) && data.areaAcres >= 0.1 && data.areaAcres <= 10000)) &&
+      (!('dosageSummary' in data) || (data.dosageSummary is string && data.dosageSummary.size() <= 800)) &&
+      (!('organicAdvice' in data) || (data.organicAdvice is string && data.organicAdvice.size() <= 800)) &&
+      (!('actionSteps' in data) || (data.actionSteps is list && data.actionSteps.size() <= 8 && (data.actionSteps.size() == 0 || (data.actionSteps[0] is string && data.actionSteps[0].size() <= 300)))) &&
+      data.status in ['active', 'archived'] &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidAdminMarker(data, adminId) {
+      return data.keys().hasAll(['uid', 'email', 'grantedAt']) &&
+      data.keys().hasOnly(['uid', 'email', 'grantedAt']) &&
+      data.uid is string && data.uid == adminId && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+      data.grantedAt is timestamp;
+    }
+
+    // Connection check document for client SDK startup probe
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(adminId) && isAdmin() && isValidAdminMarker(incoming(), adminId) && incoming().grantedAt == request.time;
+      allow update: if isValidId(adminId) && isAdmin() && isValidAdminMarker(incoming(), adminId) && incoming().uid == existing().uid && incoming().grantedAt == existing().grantedAt;
+      allow delete: if isValidId(adminId) && isAdmin();
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isValidUserProfile(incoming(), userId) &&
+        (isOwner(userId) || isAdmin()) &&
+        (isAdmin() || incoming().role == 'farmer') &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'district', 'taluka', 'farmAreaAcres', 'primaryCrop', 'soilType', 'preferredLanguage', 'role', 'updatedAt'])) ||
+          (isOwner(userId) && incoming().role == existing().role && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'district', 'taluka', 'farmAreaAcres', 'primaryCrop', 'soilType', 'preferredLanguage', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /predictions/{predictionId} {
+      allow get: if isValidId(predictionId) && isVerifiedUser() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(predictionId) &&
+        isVerifiedUser() &&
+        isValidPrediction(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'active' &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow update: if isValidId(predictionId) &&
+        isVerifiedUser() &&
+        isValidPrediction(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'severityOrStatus'])) ||
+          (existing().userId == request.auth.uid && existing().status == 'active' && incoming().diff(existing()).affectedKeys().hasOnly(['status']))
+        );
+      allow delete: if isValidId(predictionId) && isVerifiedUser() && (existing().userId == request.auth.uid || isAdmin());
+    }
+  }
+}
